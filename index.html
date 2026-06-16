@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🐾 你的动物性格是什么？</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --accent: #ff9a3c;
+    --accent2: #ff6f61;
+    --text: #e8e8e8;
+    --sub: #a0a0b8;
+    --option-bg: #222240;
+    --option-hover: #2a2a50;
+    --progress: #ff9a3c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(255,154,60,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,111,97,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 0%, rgba(138,43,226,0.06) 0%, transparent 40%);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 520px;
+    position: relative;
+  }
+
+  /* ── 开始页 ── */
+  .screen {
+    display: none;
+    animation: fadeSlideIn 0.5s ease;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .start-screen {
+    text-align: center;
+    padding: 48px 24px;
+    background: var(--card);
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .start-emoji {
+    font-size: 80px;
+    display: block;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-12px); }
+  }
+
+  .start-screen h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 16px 0 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .start-screen p {
+    color: var(--sub);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  .start-screen .tagline {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 32px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(255,154,60,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255,154,60,0.4); }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-secondary {
+    background: var(--option-bg);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-secondary:hover { background: var(--option-hover); }
+
+  .btn-share {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    color: #111;
+    box-shadow: 0 8px 24px rgba(79,172,254,0.3);
+    width: 100%;
+    margin-top: 6px;
+  }
+  .btn-share:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(79,172,254,0.4); }
+
+  /* ── 测试页 ── */
+  .quiz-screen {
+    background: var(--card);
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    padding: 28px 24px 32px;
+  }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--option-bg);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-num {
+    font-size: 13px;
+    color: var(--sub);
+    font-weight: 600;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .question-num {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .question {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    background: var(--option-bg);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .option:hover { background: var(--option-hover); border-color: rgba(255,255,255,0.1); }
+  .option:active { transform: scale(0.98); }
+
+  .option .emoji {
+    font-size: 28px;
+    flex-shrink: 0;
+    width: 40px;
+    text-align: center;
+  }
+
+  .option .text { flex: 1; }
+
+  /* ── 结果页 ── */
+  .result-screen {
+    text-align: center;
+    padding: 40px 24px;
+    background: var(--card);
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .result-animal-emoji {
+    font-size: 96px;
+    display: block;
+    animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    margin-bottom: 12px;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.3); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .result-badge {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .result-screen h2 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .result-subtitle {
+    font-size: 15px;
+    color: var(--sub);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .result-card {
+    background: var(--option-bg);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: left;
+    margin-bottom: 20px;
+  }
+
+  .result-card h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .trait-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .trait-tag {
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    background: rgba(255,154,60,0.12);
+    color: var(--accent);
+  }
+
+  .trait-tag:nth-child(even) {
+    background: rgba(255,111,97,0.12);
+    color: var(--accent2);
+  }
+
+  .result-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--sub);
+    margin-bottom: 12px;
+  }
+
+  .match-friends {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.5;
+  }
+
+  .match-friends span {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-row .btn { flex: 1; min-width: 120px; }
+
+  /* ── 响应式 ── */
+  @media (max-width: 400px) {
+    .start-screen { padding: 36px 16px; }
+    .quiz-screen  { padding: 20px 16px 24px; }
+    .result-screen { padding: 32px 16px; }
+    .start-emoji  { font-size: 60px; }
+    .start-screen h1 { font-size: 24px; }
+    .question     { font-size: 18px; }
+    .option       { padding: 14px 14px; font-size: 14px; }
+    .option .emoji { font-size: 24px; width: 32px; }
+    .result-animal-emoji { font-size: 72px; }
+    .result-screen h2 { font-size: 26px; }
+    .btn { padding: 12px 24px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ═══════ 开始页 ═══════ -->
+  <div class="screen active" id="startScreen">
+    <div class="start-screen">
+      <span class="start-emoji">🐾</span>
+      <h1>你的动物性格是什么？</h1>
+      <p>回答 8 道有趣的题目，发现藏在你内心深处的动物灵魂 🦁🦊🐶</p>
+      <p class="tagline">约 2 分钟 · 8 道选择题</p>
+      <button class="btn btn-primary" onclick="startQuiz()">✨ 开始测试</button>
+    </div>
+  </div>
+
+  <!-- ═══════ 答题页 ═══════ -->
+  <div class="screen" id="quizScreen">
+    <div class="quiz-screen">
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="progress-num" id="progressNum">1/8</div>
+      </div>
+      <div class="question-num" id="questionNum">Q1</div>
+      <div class="question" id="questionText"></div>
+      <div class="options" id="optionsWrap"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ 结果页 ═══════ -->
+  <div class="screen" id="resultScreen">
+    <div class="result-screen" id="resultContent"></div>
+  </div>
+
+</div>
+
+<script>
+// ── 题目数据 ──
+const questions = [
+  {
+    q: "周末空闲时，你通常会怎么过？",
+    options: [
+      { text: "约上一群朋友聚会玩耍", emoji: "🎉", scores: { dolphin: 2, dog: 1, lion: 1 } },
+      { text: "一个人宅家看书或追剧", emoji: "🏠", scores: { cat: 2, owl: 1, panda: 1 } },
+      { text: "去户外运动或探险", emoji: "🏔️", scores: { eagle: 2, wolf: 1, fox: 1 } },
+      { text: "做些有创意的小项目", emoji: "🎨", scores: { fox: 2, cat: 1, owl: 1 } }
+    ]
+  },
+  {
+    q: "做重要决定时，你更依赖什么？",
+    options: [
+      { text: "数据和逻辑分析", emoji: "📊", scores: { owl: 2, eagle: 1, fox: 1 } },
+      { text: "直觉和内心感受", emoji: "💙", scores: { cat: 2, dolphin: 1, panda: 1 } },
+      { text: "听取身边人的建议", emoji: "👥", scores: { dog: 2, dolphin: 1, wolf: 1 } },
+      { text: "快速拍板，相信判断力", emoji: "⚡", scores: { lion: 2, eagle: 1, fox: 1 } }
+    ]
+  },
+  {
+    q: "面对一个紧急且重要的任务，你的第一反应是？",
+    options: [
+      { text: "立刻制定计划，快速出手", emoji: "🎯", scores: { lion: 2, eagle: 2 } },
+      { text: "先花时间理清思路再行动", emoji: "🧠", scores: { owl: 2, fox: 1, turtle: 1 } },
+      { text: "找搭档一起分担推进", emoji: "🤝", scores: { wolf: 2, dog: 1, dolphin: 1 } },
+      { text: "随机应变，边做边调整", emoji: "🌊", scores: { fox: 2, dolphin: 1, cat: 1 } }
+    ]
+  },
+  {
+    q: "在团队里，你自然而然会扮演什么角色？",
+    options: [
+      { text: "主导方向、拍板定方案的领头人", emoji: "👑", scores: { lion: 2, eagle: 1, wolf: 1 } },
+      { text: "调和气氛、维系关系的黏合剂", emoji: "💞", scores: { dog: 2, dolphin: 2, panda: 1 } },
+      { text: "默默钻研、深耕细节的技术担当", emoji: "🔬", scores: { owl: 2, cat: 1 } },
+      { text: "点子不断、破局创新的军师", emoji: "💡", scores: { fox: 2, dolphin: 1, eagle: 1 } }
+    ]
+  },
+  {
+    q: "和朋友产生分歧时，你通常会怎么做？",
+    options: [
+      { text: "直接沟通，把问题摆到台面上解决", emoji: "🗣️", scores: { lion: 2, wolf: 1, eagle: 1 } },
+      { text: "先让步缓和气氛，之后再说", emoji: "🕊️", scores: { panda: 2, dog: 1, dolphin: 1 } },
+      { text: "冷静分析谁更有道理再讨论", emoji: "⚖️", scores: { owl: 2, fox: 1, turtle: 1 } },
+      { text: "顺其自然，不想争吵就此翻篇", emoji: "🍃", scores: { cat: 2, panda: 1, turtle: 1 } }
+    ]
+  },
+  {
+    q: "面对陌生的环境，你的态度是？",
+    options: [
+      { text: "兴奋！巴不得马上探索一番", emoji: "🚀", scores: { fox: 2, lion: 1, eagle: 1 } },
+      { text: "好奇但先观察一阵再融入", emoji: "🔍", scores: { owl: 1, cat: 1, turtle: 1 } },
+      { text: "积极社交，快速结交新朋友", emoji: "🌻", scores: { dolphin: 2, dog: 2 } },
+      { text: "保持警觉，照顾好身边的人", emoji: "🛡️", scores: { wolf: 2, eagle: 1, lion: 1 } }
+    ]
+  },
+  {
+    q: "朋友眼中的你最接近哪种描述？",
+    options: [
+      { text: "总能带来欢乐的气氛制造机", emoji: "🎪", scores: { dolphin: 2, dog: 1, fox: 1 } },
+      { text: "值得信赖、说到做到的靠谱搭档", emoji: "🤴", scores: { lion: 2, wolf: 2, eagle: 1 } },
+      { text: "温柔细腻、善于倾听的暖友", emoji: "🍵", scores: { panda: 2, dog: 1, turtle: 1 } },
+      { text: "特立独行、有自己的小世界", emoji: "🌙", scores: { cat: 2, owl: 1, fox: 1 } }
+    ]
+  },
+  {
+    q: "压力大的时候，你通常会？",
+    options: [
+      { text: "去运动出汗释放压力", emoji: "🏃", scores: { lion: 1, wolf: 1, eagle: 1 } },
+      { text: "找人倾诉聊一聊", emoji: "📞", scores: { dog: 2, dolphin: 1, panda: 1 } },
+      { text: "自己安静待着慢慢消化", emoji: "🧘", scores: { cat: 2, owl: 1, turtle: 2 } },
+      { text: "转移注意力做些别的事", emoji: "🎮", scores: { fox: 2, dolphin: 1, panda: 1 } }
+    ]
+  }
+];
+
+// ── 动物结果定义 ──
+const animals = {
+  lion: {
+    name: "草原之王 · 狮子",
+    emoji: "🦁",
+    color: "#ff9a3c",
+    badge: "LEADER",
+    desc: "你天生就有一股领袖气质，敢于拍板、勇于担当。面对挑战从不退缩，身边的人总是不自觉地以你为中心。你相信自己的判断力，也愿意为在意的人扛起责任。",
+    traits: ["自信果断","领导力","魄力十足","直率真诚"],
+    friends: "与 <span>🦅 鹰</span> 和 <span>🐺 狼</span> 最合拍 —— 你们都是目标感极强的行动派。"
+  },
+  fox: {
+    name: "智慧精灵 · 狐狸",
+    emoji: "🦊",
+    color: "#ff6f61",
+    badge: "CREATOR",
+    desc: "你的头脑里永远装着无数可能性，善于举一反三、触类旁通。你不走寻常路，总能在困境中找到别人看不到的解法。适应力超强，是团队中的「万能选手」。",
+    traits: ["机智灵活","创造力强","适应力高","好奇心旺盛"],
+    friends: "与 <span>🦉 猫头鹰</span> 和 <span>🐬 海豚</span> 最合拍 —— 智慧碰撞总能擦出火花。"
+  },
+  dog: {
+    name: "忠诚伙伴 · 狗狗",
+    emoji: "🐶",
+    color: "#f9d56e",
+    badge: "BESTIE",
+    desc: "真诚、温暖、值得信赖 —— 你就是这样让人安心的存在。把朋友的事当成自己的事，永远热情满满地站在身边。你的善良和忠诚是最宝贵的财富。",
+    traits: ["忠诚可靠","热情友善","善解人意","阳光积极"],
+    friends: "与 <span>🐼 熊猫</span> 和 <span>🐬 海豚</span> 最合拍 —— 你们在一起就是温暖的代名词。"
+  },
+  owl: {
+    name: "深夜智者 · 猫头鹰",
+    emoji: "🦉",
+    color: "#8b7cf6",
+    badge: "THINKER",
+    desc: "你对世界有着深邃的好奇心，喜欢刨根问底、深度思考。你有自己的节奏，不随波逐流。虽然话不多，但总能在关键时刻一语中的，让人恍然大悟。",
+    traits: ["深思熟虑","洞察力强","逻辑缜密","安静专注"],
+    friends: "与 <span>🦊 狐狸</span> 和 <span>🐢 海龟</span> 最合拍 —— 一个出创意，一个稳落地。"
+  },
+  cat: {
+    name: "优雅独行者 · 猫咪",
+    emoji: "🐱",
+    color: "#b794f4",
+    badge: "FREE SPIRIT",
+    desc: "你独立而迷人，有自己的精神世界和节奏。不轻易迎合，也不随便妥协。你享受独处的自由，但对自己在意的人和事物也会展现出温柔深情的一面。",
+    traits: ["独立自由","优雅从容","直觉敏锐","品味独特"],
+    friends: "与 <span>🦉 猫头鹰</span> 和 <span>🦊 狐狸</span> 最合拍 —— 彼此尊重个人空间又能在精神上共鸣。"
+  },
+  dolphin: {
+    name: "海洋之星 · 海豚",
+    emoji: "🐬",
+    color: "#4facfe",
+    badge: "SOCIAL STAR",
+    desc: "你就是人群中的阳光！开朗、活泼，有你在的地方永远不会冷场。你天生擅长带动气氛，共情能力超强，总能察觉到身边人的情绪变化。快乐是你最大的感染力。",
+    traits: ["社交达人","活泼开朗","共情力强","感染力max"],
+    friends: "与 <span>🐶 狗狗</span> 和 <span>🦊 狐狸</span> 最合拍 —— 快乐加倍，创意无限。"
+  },
+  eagle: {
+    name: "高飞远见 · 鹰",
+    emoji: "🦅",
+    color: "#e8e8e8",
+    badge: "VISIONARY",
+    desc: "你拥有一双看透本质的眼睛，不拘泥于眼前，习惯从大局出发思考。你有方向感，也敢于设定高目标并果断出击。不鸣则已，一鸣惊人。",
+    traits: ["远见卓识","目标导向","果断坚毅","追求卓越"],
+    friends: "与 <span>🦁 狮子</span> 和 <span>🐺 狼</span> 最合拍 —— 强强联手，所向披靡。"
+  },
+  wolf: {
+    name: "荒野守护者 · 狼",
+    emoji: "🐺",
+    color: "#a0a0b8",
+    badge: "GUARDIAN",
+    desc: "你有一种不怒自威的气场，对认定的伙伴忠诚不渝，对自己坚持的原则寸步不让。团队里你是那个默默守护、让人安心的存在。内心坚韧，行动有力。",
+    traits: ["忠诚坚韧","保护欲强","原则分明","深沉可靠"],
+    friends: "与 <span>🦁 狮子</span> 和 <span>🦅 鹰</span> 最合拍 —— 并肩作战，默契无间。"
+  },
+  panda: {
+    name: "温和巨人 · 熊猫",
+    emoji: "🐼",
+    color: "#a8e6cf",
+    badge: "PEACEMAKER",
+    desc: "你内心柔软，待人温和，是朋友圈里公认的「佛系担当」。不急不躁，不争不抢，用包容和善意面对世界。你的平和与从容本身就是一种力量。",
+    traits: ["温和包容","随遇而安","善良敦厚","情绪稳定"],
+    friends: "与 <span>🐶 狗狗</span> 和 <span>🐢 海龟</span> 最合拍 —— 相处舒服，细水长流。"
+  },
+  turtle: {
+    name: "沉稳行者 · 海龟",
+    emoji: "🐢",
+    color: "#d4a574",
+    badge: "STEADY",
+    desc: "你有自己的步调，不慌不忙，踏踏实实。了解你的人都知道，你的稳重和耐心让人特别安心。不追逐风口，但每一步都走得扎实，终将抵达远方。",
+    traits: ["耐心沉稳","踏实可靠","内心平静","厚积薄发"],
+    friends: "与 <span>🦉 猫头鹰</span> 和 <span>🐼 熊猫</span> 最合拍 —— 安静相处，灵魂同频。"
+  }
+};
+
+// ── 状态 ──
+let currentQ = 0;
+let scores = {};
+
+// ── 初始化分数 ──
+function resetScores() {
+  scores = {};
+  for (let key in animals) { scores[key] = 0; }
+  currentQ = 0;
+}
+
+// ── 页面切换 ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // 重新触发动画
+  const el = document.getElementById(id);
+  el.style.animation = 'none';
+  el.offsetHeight; // reflow
+  el.style.animation = '';
+}
+
+// ── 开始测试 ──
+function startQuiz() {
+  resetScores();
+  currentQ = 0;
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+// ── 渲染题目 ──
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('questionNum').textContent = `Q${currentQ + 1}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('progressNum').textContent = `${currentQ + 1}/8`;
+  document.getElementById('progressFill').style.width = `${((currentQ + 1) / 8) * 100}%`;
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="emoji">${opt.emoji}</span><span class="text">${opt.text}</span>`;
+    div.addEventListener('click', () => selectOption(i));
+    wrap.appendChild(div);
+  });
+}
+
+// ── 选择选项 ──
+function selectOption(index) {
+  const opt = questions[currentQ].options[index];
+
+  // 累加分数
+  for (let animal in opt.scores) {
+    scores[animal] = (scores[animal] || 0) + opt.scores[animal];
+  }
+
+  // 下一题或显示结果
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    renderQuestion();
+    // 滚动到顶部
+    document.getElementById('quizScreen').scrollIntoView({ behavior: 'smooth' });
+  } else {
+    showResult();
+  }
+}
+
+// ── 计算结果 ──
+function getResult() {
+  let maxScore = 0;
+  let winner = 'fox'; // 默认
+
+  for (let animal in scores) {
+    if (scores[animal] > maxScore) {
+      maxScore = scores[animal];
+      winner = animal;
+    }
+  }
+
+  // 如果并列最高分，随机选一个
+  const tied = Object.keys(scores).filter(a => scores[a] === maxScore);
+  if (tied.length > 1) {
+    winner = tied[Math.floor(Math.random() * tied.length)];
+  }
+
+  return animals[winner];
+}
+
+// ── 显示结果 ──
+function showResult() {
+  const result = getResult();
+  const el = document.getElementById('resultContent');
+  el.innerHTML = `
+    <span class="result-animal-emoji">${result.emoji}</span>
+    <span class="result-badge" style="background:${result.color}22;color:${result.color};">${result.badge}</span>
+    <h2>${result.name}</h2>
+    <p class="result-subtitle">${result.desc.substring(0, 40)}……</p>
+
+    <div class="result-card">
+      <h3>🔑 你的核心特质</h3>
+      <div class="trait-list">
+        ${result.traits.map(t => `<span class="trait-tag">${t}</span>`).join('')}
+      </div>
+      <p class="result-desc">${result.desc}</p>
+      <p class="match-friends">🤝 ${result.friends}</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="restartQuiz()">🔄 再测一次</button>
+      <button class="btn btn-share" onclick="shareResult('${result.name}','${result.emoji}')">📤 分享结果</button>
+    </div>
+  `;
+
+  showScreen('resultScreen');
+  document.getElementById('resultScreen').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── 重新测试 ──
+function restartQuiz() {
+  resetScores();
+  currentQ = 0;
+  showScreen('quizScreen');
+  renderQuestion();
+  document.getElementById('quizScreen').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── 分享 ──
+function shareResult(name, emoji) {
+  const text = `🐾 我在「动物性格测试」中测出的是：\n${emoji} ${name}\n\n快来测测你的动物性格是什么！`;
+
+  // 尝试使用 Web Share API（移动端原生分享）
+  if (navigator.share) {
+    navigator.share({
+      title: '你的动物性格是什么？',
+      text: text,
+    }).catch(() => {});
+  } else {
+    // 桌面端复制到剪贴板
+    copyToClipboard(text);
+  }
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('✅ 结果已复制，分享给朋友吧！');
+    }).catch(() => {
+      showToast('❌ 复制失败，请截图分享');
+    });
+  } else {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✅ 结果已复制，分享给朋友吧！');
+  }
+}
+
+function showToast(msg) {
+  // 移除旧的 toast
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  toast.style.cssText = `
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #222;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    z-index: 9999;
+    animation: fadeSlideIn 0.3s ease;
+    white-space: nowrap;
+    pointer-events: none;
+  `;
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, 2000);
+}
+</script>
+
+</body>
+</html>
